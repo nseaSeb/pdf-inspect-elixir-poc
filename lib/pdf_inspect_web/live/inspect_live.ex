@@ -75,7 +75,7 @@ defmodule PdfInspectWeb.InspectLive do
 
   def handle_info({:DOWN, ref, :process, _pid, reason}, %{assigns: %{task_ref: ref}} = socket) do
     {:noreply,
-     assign(socket, error: "analyse échouée: #{inspect(reason)}", analyzing: false, task_ref: nil)}
+     assign(socket, error: "analysis failed: #{inspect(reason)}", analyzing: false, task_ref: nil)}
   end
 
   @impl true
@@ -84,13 +84,13 @@ defmodule PdfInspectWeb.InspectLive do
     <div class="mx-auto max-w-3xl p-8 space-y-6">
       <h1 class="text-2xl font-bold">PDF Inspector (POC — Rust CLI via Port)</h1>
       <p class="text-sm opacity-70">
-        Analyse via <code>pdf2md</code> (firecrawl/pdf-inspector), lancé en process externe (Port), pas en NIF.
+        Analyzed via <code>pdf2md</code> (firecrawl/pdf-inspector), spawned as an external process (Port), not a NIF.
       </p>
 
       <form phx-change="validate" phx-drop-target={@uploads.pdf.ref}>
         <div class="border-2 border-dashed rounded-lg p-10 text-center">
           <.live_file_input upload={@uploads.pdf} class="mx-auto" />
-          <p class="mt-2 text-sm opacity-60">glisse-dépose un PDF ici, ou clique pour choisir</p>
+          <p class="mt-2 text-sm opacity-60">drag & drop a PDF here, or click to choose one</p>
         </div>
       </form>
 
@@ -101,31 +101,31 @@ defmodule PdfInspectWeb.InspectLive do
         <p :for={err <- upload_errors(@uploads.pdf, entry)} class="text-red-600">{error_to_string(err)}</p>
       </div>
 
-      <p :if={@analyzing} class="text-sm opacity-70">Analyse en cours…</p>
-      <p :if={@error} class="text-red-600 text-sm">Erreur: {@error}</p>
+      <p :if={@analyzing} class="text-sm opacity-70">Analyzing…</p>
+      <p :if={@error} class="text-red-600 text-sm">Error: {@error}</p>
 
       <div :if={@result} class="space-y-4">
-        <button phx-click="reset" class="text-sm underline">Analyser un autre fichier</button>
+        <button phx-click="reset" class="text-sm underline">Analyze another file</button>
 
         <dl class="grid grid-cols-2 gap-2 text-sm bg-base-200 rounded-lg p-4">
           <dt class="font-semibold">Type</dt>
           <dd>{@result["pdf_type"]}</dd>
           <dt class="font-semibold">Pages</dt>
           <dd>{@result["page_count"]}</dd>
-          <dt class="font-semibold">Texte détecté</dt>
+          <dt class="font-semibold">Text detected</dt>
           <dd>{@result["has_text"]}</dd>
-          <dt class="font-semibold">Temps de traitement</dt>
+          <dt class="font-semibold">Processing time</dt>
           <dd>{@result["processing_time_ms"]} ms</dd>
-          <dt class="font-semibold">Pages à OCR</dt>
+          <dt class="font-semibold">Pages needing OCR</dt>
           <dd>{inspect(@result["pages_needing_ocr"])}</dd>
-          <dt class="font-semibold">Tables détectées (pages)</dt>
+          <dt class="font-semibold">Pages with tables</dt>
           <dd>{inspect(@result["pages_with_tables"])}</dd>
-          <dt class="font-semibold">Problèmes d'encodage</dt>
+          <dt class="font-semibold">Encoding issues</dt>
           <dd>{@result["has_encoding_issues"]}</dd>
         </dl>
 
         <div>
-          <h2 class="font-semibold mb-1">Markdown extrait</h2>
+          <h2 class="font-semibold mb-1">Extracted markdown</h2>
           <pre class="bg-base-300 rounded-lg p-4 text-xs overflow-auto max-h-96 whitespace-pre-wrap">{@result["markdown"]}</pre>
         </div>
       </div>
@@ -133,8 +133,8 @@ defmodule PdfInspectWeb.InspectLive do
     """
   end
 
-  defp error_to_string(:too_large), do: "fichier trop volumineux"
-  defp error_to_string(:not_accepted), do: "type de fichier non accepté (PDF uniquement)"
-  defp error_to_string(:too_many_files), do: "un seul fichier à la fois"
+  defp error_to_string(:too_large), do: "file too large"
+  defp error_to_string(:not_accepted), do: "file type not accepted (PDF only)"
+  defp error_to_string(:too_many_files), do: "only one file at a time"
   defp error_to_string(err), do: inspect(err)
 end
