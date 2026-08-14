@@ -4,6 +4,8 @@
 
 POC glisse-dépose/téléverse un PDF et l'analyse via [firecrawl/pdf-inspector](https://github.com/firecrawl/pdf-inspector) (binaire Rust `pdf2md`), lancé en OS Port — pas en NIF.
 
+![Screenshot](docs/screenshot.png)
+
 To start your Phoenix server:
 
 * Run `mix setup` to install and setup dependencies
