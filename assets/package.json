@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@firecrawl/pdf-inspector-wasm": "^1.14.2"
+    "@firecrawl/pdf-inspector-wasm": "^1.14.2",
+    "@nseaprotector/acme-script": "^0.3.0"
   }
 }
